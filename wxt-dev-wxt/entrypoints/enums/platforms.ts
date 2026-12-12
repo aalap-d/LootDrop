@@ -3,5 +3,7 @@ export enum Platforms {
     Epic = "Epic Games",
     GOG = "GOG",
     IndieGala = "IndieGala",
-    PrimeGaming = "Prime Gaming"
+    PrimeGaming = "Prime Gaming",
+    Stove = "STOVE",
+    Ubisoft = "Ubisoft"
 }

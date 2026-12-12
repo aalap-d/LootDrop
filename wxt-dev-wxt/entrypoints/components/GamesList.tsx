@@ -20,9 +20,15 @@ function GamesList() {
     const gogGames = useStorageValue<FreeGame[]>("gogGames") ?? [];
     const indieGalaGames = useStorageValue<FreeGame[]>("indieGalaGames") ?? [];
     const primeGamingGames = useStorageValue<FreeGame[]>("primeGamingGames") ?? [];
+    // Filled by visits to free game pages; dropped a week after the last visit.
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const extraGames = [
+        ...(useStorageValue<FreeGame[]>("stoveGames") ?? []),
+        ...(useStorageValue<FreeGame[]>("ubisoftGames") ?? []),
+    ].filter((game) => (game.seenAt ?? 0) > weekAgo);
     // Only what is free now or soon: a stored list can still hold giveaways
     // that have ended (see withoutEnded).
-    const freeGames = withoutEnded([...epicGames, ...primeGamingGames, ...steamGames, ...gogGames, ...indieGalaGames]);
+    const freeGames = withoutEnded([...epicGames, ...primeGamingGames, ...steamGames, ...gogGames, ...indieGalaGames, ...extraGames]);
     const futureGames = withoutEnded(useStorageValue<FreeGame[]>("futureGames") ?? []);
     const [showFutureGames, setShowFutureGames] = useStorage<boolean>("showFutureGames", true);
     // Defaults to every platform so existing users see no change until they

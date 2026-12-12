@@ -37,6 +37,8 @@ const STORE_TOGGLES: Record<Platforms, string> = {
     [Platforms.Epic]: "epicCheck",
     [Platforms.GOG]: "gogCheck",
     [Platforms.IndieGala]: "indieGalaCheck",
+    [Platforms.Stove]: "stoveCheck",
+    [Platforms.Ubisoft]: "ubisoftCheck",
     [Platforms.PrimeGaming]: "primeGamingCheck",
 };
 
@@ -47,6 +49,8 @@ const STORE_GAMES: Record<Platforms, { games: string; attempts?: string }> = {
     [Platforms.Epic]: { games: "epicGames", attempts: "epicClaimAttempts" },
     [Platforms.GOG]: { games: "gogGames" },
     [Platforms.IndieGala]: { games: "indieGalaGames" },
+    [Platforms.Stove]: { games: "stoveGames" },
+    [Platforms.Ubisoft]: { games: "ubisoftGames" },
     [Platforms.PrimeGaming]: { games: "primeGamingGames", attempts: "primeGamingClaimAttempts" },
 };
 

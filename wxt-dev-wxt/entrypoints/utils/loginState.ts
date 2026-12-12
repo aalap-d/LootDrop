@@ -14,6 +14,8 @@ export const LOGIN_STATE_KEYS: Record<Platforms, string> = {
     [Platforms.GOG]: "gogLoggedIn",
     [Platforms.IndieGala]: "indieGalaLoggedIn",
     [Platforms.PrimeGaming]: "primeGamingLoggedIn",
+    [Platforms.Stove]: "stoveLoggedIn",
+    [Platforms.Ubisoft]: "ubisoftLoggedIn",
 };
 
 // Prime Gaming only: signed in isn't enough to claim anything — a signed-in
@@ -80,6 +82,17 @@ export function readPrimeGamingLoginState(doc: Document): LoginState {
     return null;
 }
 
+// STOVE and Ubisoft: NOT verified on the live sites. Reads the text of the
+// header's buttons and links; anything ambiguous stays "not known".
+export function readTextLoginState(doc: Document): LoginState {
+    const labels = Array.from(doc.querySelectorAll('button, a'))
+        .map((el) => (el.textContent ?? '').trim().toLowerCase());
+    const signIn = labels.some((l) => ['log in', 'sign in', 'login', '로그인'].includes(l));
+    const signOut = labels.some((l) => ['log out', 'sign out', 'logout', '로그아웃'].includes(l));
+    if (signIn === signOut) return null;
+    return signOut;
+}
+
 // GOG is deliberately absent: its session is proven by /giveaway/status
 // answering 401 or not, so the GOG content script calls recordLoginState
 // directly instead of reading the DOM. Returning null here keeps
@@ -95,6 +108,9 @@ export function readLoginState(platform: Platforms, doc: Document): LoginState {
             return readIndieGalaLoginState(doc);
         case Platforms.PrimeGaming:
             return readPrimeGamingLoginState(doc);
+        case Platforms.Stove:
+        case Platforms.Ubisoft:
+            return readTextLoginState(doc);
         default:
             return null;
     }

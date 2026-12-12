@@ -8,6 +8,8 @@ const ALL_PLATFORMS: Platforms[] = [
     Platforms.Steam,
     Platforms.GOG,
     Platforms.IndieGala,
+    Platforms.Stove,
+    Platforms.Ubisoft,
 ];
 
 // Short chip labels only — the underlying Platforms values (used for storage
@@ -18,6 +20,8 @@ const CHIP_LABELS: Record<Platforms, string> = {
     [Platforms.GOG]: "GOG",
     [Platforms.IndieGala]: "IndieGala",
     [Platforms.PrimeGaming]: "Prime",
+    [Platforms.Stove]: "STOVE",
+    [Platforms.Ubisoft]: "Ubisoft",
 };
 
 interface PlatformFilterProps {

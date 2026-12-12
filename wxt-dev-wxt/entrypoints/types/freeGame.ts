@@ -9,6 +9,8 @@ export type FreeGame = {
     startDate?: string;
     endDate?: string;
     future?: boolean;
+    // STOVE and Ubisoft only: when the free page was last visited.
+    seenAt?: number;
     // Whether this account already has it (unset when not known): Amazon's
     // own per-user state for Prime Gaming, Steam's ownership list for Steam,
     // and a claim tab's confirmation for Epic (see withEpicClaimStatus).

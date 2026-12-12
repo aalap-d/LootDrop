@@ -82,6 +82,8 @@ export const HEALTH_KEYS: Record<Platforms, string> = {
     [Platforms.Steam]: "steamHealth",
     [Platforms.GOG]: "gogHealth",
     [Platforms.IndieGala]: "indieGalaHealth",
+    [Platforms.Stove]: "stoveHealth",
+    [Platforms.Ubisoft]: "ubisoftHealth",
     [Platforms.PrimeGaming]: "primeGamingHealth",
 };
 
