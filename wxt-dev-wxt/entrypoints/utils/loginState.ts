@@ -109,6 +109,9 @@ export function readLoginState(platform: Platforms, doc: Document): LoginState {
         case Platforms.PrimeGaming:
             return readPrimeGamingLoginState(doc);
         case Platforms.Stove:
+            // The header shows a profile picture only when signed in.
+        if (doc.querySelector('img[class*="gnb-user-button-profile-image"]')) return true;
+            return readTextLoginState(doc);
         case Platforms.Ubisoft:
             return readTextLoginState(doc);
         default:
