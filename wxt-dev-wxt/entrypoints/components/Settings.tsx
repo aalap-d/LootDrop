@@ -6,6 +6,7 @@ import EpicSettings from "@/entrypoints/components/settings/EpicSettings.tsx";
 import GogSettings from "@/entrypoints/components/settings/GogSettings.tsx";
 import IndieGalaSettings from "@/entrypoints/components/settings/IndieGalaSettings.tsx";
 import PrimeGamingSettings from "@/entrypoints/components/settings/PrimeGamingSettings.tsx";
+import ExtraStoreSettings from "@/entrypoints/components/settings/ExtraStoreSettings.tsx";
 import { ClaimFrequency } from "@/entrypoints/enums/claimFrequency.ts";
 import { MessageRequest } from "@/entrypoints/types/messageRequest.ts";
 import { t } from "@/entrypoints/utils/i18n.ts";
@@ -46,6 +47,7 @@ function Settings() {
                 <GogSettings/>
                 <IndieGalaSettings/>
                 <PrimeGamingSettings/>
+                <ExtraStoreSettings/>
             </section>
         </div>
     );
