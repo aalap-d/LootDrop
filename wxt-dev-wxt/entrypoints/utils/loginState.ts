@@ -9,13 +9,13 @@ import { wait } from "@/entrypoints/utils/helpers.ts";
 export type LoginState = boolean | null;
 
 export const LOGIN_STATE_KEYS: Record<Platforms, string> = {
-    [Platforms.Epic]: "epicLoggedIn",
-    [Platforms.Steam]: "steamLoggedIn",
-    [Platforms.GOG]: "gogLoggedIn",
-    [Platforms.IndieGala]: "indieGalaLoggedIn",
-    [Platforms.PrimeGaming]: "primeGamingLoggedIn",
-    [Platforms.Stove]: "stoveLoggedIn",
-    [Platforms.Ubisoft]: "ubisoftLoggedIn",
+  [Platforms.Epic]: "epicLoggedIn",
+  [Platforms.Steam]: "steamLoggedIn",
+  [Platforms.GOG]: "gogLoggedIn",
+  [Platforms.IndieGala]: "indieGalaLoggedIn",
+  [Platforms.PrimeGaming]: "primeGamingLoggedIn",
+  [Platforms.Stove]: "stoveLoggedIn",
+  [Platforms.Ubisoft]: "ubisoftLoggedIn",
 };
 
 // Prime Gaming only: signed in isn't enough to claim anything — a signed-in
@@ -24,7 +24,7 @@ export const LOGIN_STATE_KEYS: Record<Platforms, string> = {
 export const PRIME_MEMBERSHIP_KEY = "primeGamingHasPrime";
 
 export async function recordPrimeMembership(hasPrime: boolean): Promise<void> {
-    await setStorageItem(PRIME_MEMBERSHIP_KEY, hasPrime);
+  await setStorageItem(PRIME_MEMBERSHIP_KEY, hasPrime);
 }
 
 const POLL_INTERVAL_MS = 250;
@@ -34,15 +34,17 @@ const DETECT_TIMEOUT_MS = 5_000;
 // `isloggedin` once that component hydrates, so the element's presence alone
 // proves nothing — the attribute has to exist before we can read a state.
 export function readEpicLoginState(doc: Document): LoginState {
-    const attribute = doc.querySelector('egs-navigation')?.getAttribute('isloggedin');
-    if (attribute == null) return null;
-    return attribute === 'true';
+  const attribute = doc
+    .querySelector("egs-navigation")
+    ?.getAttribute("isloggedin");
+  if (attribute == null) return null;
+  return attribute === "true";
 }
 
 // What readSteamLoginState needs from its input: a live Document, or the
 // node-html-parser root the service worker builds from fetched HTML.
 export interface QueryRoot {
-    querySelector(selector: string): QueryRoot | null;
+  querySelector(selector: string): QueryRoot | null;
 }
 
 // Steam's header is server-rendered: #global_actions is on every store page,
@@ -50,9 +52,9 @@ export interface QueryRoot {
 // missing container means we aren't looking at a rendered store header yet
 // (or the markup changed) rather than a signed-out user.
 export function readSteamLoginState(doc: QueryRoot): LoginState {
-    const actions = doc.querySelector('#global_actions');
-    if (!actions) return null;
-    return !!actions.querySelector('#account_pulldown');
+  const actions = doc.querySelector("#global_actions");
+  if (!actions) return null;
+  return !!actions.querySelector("#account_pulldown");
 }
 
 // Two hosts, two headers (both confirmed live, Nov 2026):
@@ -62,9 +64,9 @@ export function readSteamLoginState(doc: QueryRoot): LoginState {
 //   site's own script swaps in .logged once it learns the visitor is signed
 //   in. So .not-logged there proves nothing, and only .logged counts.
 export function readIndieGalaLoginState(doc: QueryRoot): LoginState {
-    const userCont = doc.querySelector('.header-top-user');
-    if (userCont) return !userCont.querySelector('.header-top-notlogged');
-    return doc.querySelector('#main-menu-user > .logged') ? true : null;
+  const userCont = doc.querySelector(".header-top-user");
+  if (userCont) return !userCont.querySelector(".header-top-notlogged");
+  return doc.querySelector("#main-menu-user > .logged") ? true : null;
 }
 
 // Confirmed live by vogler/free-games-claimer's prime-gaming.js: the user
@@ -73,24 +75,31 @@ export function readIndieGalaLoginState(doc: QueryRoot): LoginState {
 // Confirmed live (Nov 2026): Luna translates the button's label but not its
 // data-a-target; the English label is only a fallback.
 export function readPrimeGamingLoginState(doc: Document): LoginState {
-    if (doc.querySelector('[data-a-target="user-dropdown-first-name-text"]')) return true;
-    const hasSignIn = doc.querySelector('[data-a-target="sign-in-button"]') !== null
-        || Array.from(doc.querySelectorAll('button')).some(
-            (btn) => (btn.textContent ?? '').trim().toLowerCase() === 'sign in'
-        );
-    if (hasSignIn) return false;
-    return null;
+  if (doc.querySelector('[data-a-target="user-dropdown-first-name-text"]'))
+    return true;
+  const hasSignIn =
+    doc.querySelector('[data-a-target="sign-in-button"]') !== null ||
+    Array.from(doc.querySelectorAll("button")).some(
+      (btn) => (btn.textContent ?? "").trim().toLowerCase() === "sign in",
+    );
+  if (hasSignIn) return false;
+  return null;
 }
 
 // STOVE and Ubisoft: NOT verified on the live sites. Reads the text of the
 // header's buttons and links; anything ambiguous stays "not known".
 export function readTextLoginState(doc: Document): LoginState {
-    const labels = Array.from(doc.querySelectorAll('button, a'))
-        .map((el) => (el.textContent ?? '').trim().toLowerCase());
-    const signIn = labels.some((l) => ['log in', 'sign in', 'login', '로그인'].includes(l));
-    const signOut = labels.some((l) => ['log out', 'sign out', 'logout', '로그아웃'].includes(l));
-    if (signIn === signOut) return null;
-    return signOut;
+  const labels = Array.from(doc.querySelectorAll("button, a")).map((el) =>
+    (el.textContent ?? "").trim().toLowerCase(),
+  );
+  const signIn = labels.some((l) =>
+    ["log in", "sign in", "login", "로그인"].includes(l),
+  );
+  const signOut = labels.some((l) =>
+    ["log out", "sign out", "logout", "로그아웃"].includes(l),
+  );
+  if (signIn === signOut) return null;
+  return signOut;
 }
 
 // GOG is deliberately absent: its session is proven by /giveaway/status
@@ -99,59 +108,63 @@ export function readTextLoginState(doc: Document): LoginState {
 // detectAndRecordLoginState a no-op for GOG rather than silently applying
 // Steam's selectors to a gog.com page.
 export function readLoginState(platform: Platforms, doc: Document): LoginState {
-    switch (platform) {
-        case Platforms.Epic:
-            return readEpicLoginState(doc);
-        case Platforms.Steam:
-            return readSteamLoginState(doc);
-        case Platforms.IndieGala:
-            return readIndieGalaLoginState(doc);
-        case Platforms.PrimeGaming:
-            return readPrimeGamingLoginState(doc);
-        case Platforms.Stove:
-            // The header shows a profile picture only when signed in.
-        if (doc.querySelector('img[class*="gnb-user-button-profile-image"]')) return true;
-            return readTextLoginState(doc);
-        case Platforms.Ubisoft:
-            return readTextLoginState(doc);
-        default:
-            return null;
-    }
+  switch (platform) {
+    case Platforms.Epic:
+      return readEpicLoginState(doc);
+    case Platforms.Steam:
+      return readSteamLoginState(doc);
+    case Platforms.IndieGala:
+      return readIndieGalaLoginState(doc);
+    case Platforms.PrimeGaming:
+      return readPrimeGamingLoginState(doc);
+    case Platforms.Stove:
+      // The header shows a profile picture only when signed in.
+      if (doc.querySelector('img[class*="gnb-user-button-profile-image"]'))
+        return true;
+      return readTextLoginState(doc);
+    case Platforms.Ubisoft:
+      return readTextLoginState(doc);
+    default:
+      return null;
+  }
 }
 
 // Both signals depend on rendering we don't control, so poll briefly rather
 // than taking a single post-DOMContentLoaded snapshot.
 export async function detectLoginState(
-    platform: Platforms,
-    doc: Document = document,
-    timeoutMs: number = DETECT_TIMEOUT_MS
+  platform: Platforms,
+  doc: Document = document,
+  timeoutMs: number = DETECT_TIMEOUT_MS,
 ): Promise<LoginState> {
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-        const state = readLoginState(platform, doc);
-        if (state !== null) return state;
-        if (Date.now() >= deadline) return null;
-        await wait(POLL_INTERVAL_MS);
-    }
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const state = readLoginState(platform, doc);
+    if (state !== null) return state;
+    if (Date.now() >= deadline) return null;
+    await wait(POLL_INTERVAL_MS);
+  }
 }
 
-export async function recordLoginState(platform: Platforms, state: LoginState): Promise<void> {
-    if (state === null) return;
-    await setStorageItem(LOGIN_STATE_KEYS[platform], state);
+export async function recordLoginState(
+  platform: Platforms,
+  state: LoginState,
+): Promise<void> {
+  if (state === null) return;
+  await setStorageItem(LOGIN_STATE_KEYS[platform], state);
 }
 
 // Fire-and-forget from the content scripts: detection must never delay or fail
 // a claim, so errors are logged and swallowed rather than propagated.
 export async function detectAndRecordLoginState(
-    platform: Platforms,
-    doc: Document = document
+  platform: Platforms,
+  doc: Document = document,
 ): Promise<LoginState> {
-    try {
-        const state = await detectLoginState(platform, doc);
-        await recordLoginState(platform, state);
-        return state;
-    } catch (error: unknown) {
-        console.error(`[loginState] ${platform} detection failed:`, error);
-        return null;
-    }
+  try {
+    const state = await detectLoginState(platform, doc);
+    await recordLoginState(platform, state);
+    return state;
+  } catch (error: unknown) {
+    console.error(`[loginState] ${platform} detection failed:`, error);
+    return null;
+  }
 }

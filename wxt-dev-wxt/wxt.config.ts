@@ -54,7 +54,8 @@ export default defineConfig({
     // optional, requested from the popup (see entrypoints/utils/optionalAccess.ts).
     host_permissions: [
       'https://store.steampowered.com/*',
-      "https://store-site-backend-static-ipv4.ak.epicgames.com/*"
+      "https://store-site-backend-static-ipv4.ak.epicgames.com/*",
+      "https://freetokeep.gg/*"
     ],
     browser_specific_settings: {
       gecko: {

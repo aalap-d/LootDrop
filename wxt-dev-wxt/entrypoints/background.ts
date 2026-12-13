@@ -1,3 +1,4 @@
+import {claimExtraStores, markExtraStoreClick} from "@/entrypoints/utils/extraStores.ts";
 import {MessageRequest} from "@/entrypoints/types/messageRequest.ts";
 import {getStorageItem, getStorageItems, setStorageItem} from "@/entrypoints/hooks/useStorage.ts";
 import {FreeGame} from "@/entrypoints/types/freeGame.ts";
@@ -497,6 +498,7 @@ export const background = {
         await logError("checkGog", e);
       }
     }
+    await claimExtraStores();
     // Wheel spun before the regular freebie claim, per spec — the two are
     // independent (different storage keys, different tab targets), so the
     // order is purely a preference, not a correctness requirement.
@@ -745,7 +747,9 @@ export const background = {
   async handleMessage(request: MessageRequest, sender?: Browser.runtime.MessageSender) {
     if (request.target !== "background") return;
 
-    if (request.action === "claim") {
+    if (request.action === "extraStoreClicked") {
+      markExtraStoreClick(sender?.tab?.id);
+    } else if (request.action === "claim") {
       await this.unlessRunning(async () => {
         await this.clearGamesList();
         await this.getFreeGamesList(true, undefined, "Claim now");

@@ -27,21 +27,49 @@ export function findClaimButton(root: ParentNode): HTMLElement | null {
         && button.getAttribute('aria-disabled') !== 'true') ?? null;
 }
 
-/** Waits up to timeoutMs for a claim button, then clicks it once. */
-export function clickWhenFound(onFound?: () => void, timeoutMs = 20_000): void {
-    let observer: MutationObserver | undefined;
-    const tryClick = (): boolean => {
-        const button = findClaimButton(document);
-        if (!button) return false;
-        observer?.disconnect();
-        onFound?.();
+// STOVE shows a 100%-off game with an ordinary "Buy Now" button. It counts only
+// if the price box holding that button reads 100% and zero.
+export function findStoveFreeBuyButton(root: ParentNode): HTMLElement | null {
+    const button = Array.from(root.querySelectorAll<HTMLElement>('button, a, [role="button"]'))
+        .find((el) => (el.textContent ?? '').trim().toLowerCase() === 'buy now'
+            && !el.hasAttribute('disabled'));
+    // The nearest ancestor with a price is this game's price box. Going no
+    // further keeps other games' prices on the page out of the check.
+    for (let box = button?.parentElement; box; box = box.parentElement) {
+        const text = box.textContent ?? '';
+        if (/[$₩€£¥₹]\s*\d/.test(text)) {
+            return /100\s*%\s*[$₩€£¥₹]\s*0(\.00)?(?![\d.,])/.test(text) ? button! : null;
+        }
+    }
+    return null;
+}
+
+/**
+ * Watches the page, including in-site navigation, and acts once per URL.
+ * onFound runs when a button is found; canClick can hold back the click.
+ */
+export function clickWhenFound(
+    onFound?: () => void,
+    find: (root: ParentNode) => HTMLElement | null = findClaimButton,
+    canClick: () => boolean = () => true,
+): void {
+    const found = new Set<string>();
+    const clicked = new Set<string>();
+    const tryClick = () => {
+        const url = location.href;
+        if (clicked.has(url)) return;
+        const button = find(document);
+        if (!button) return;
+        if (!found.has(url)) {
+            found.add(url);
+            onFound?.();
+        }
+        if (!canClick()) return;
+        clicked.add(url);
         button.click();
-        return true;
     };
-    if (tryClick()) return;
-    observer = new MutationObserver(() => void tryClick());
-    observer.observe(document.body, {childList: true, subtree: true});
-    setTimeout(() => observer?.disconnect(), timeoutMs);
+    tryClick();
+    new MutationObserver(tryClick).observe(document.body, {childList: true, subtree: true, attributes: true});
 }
 
 /** Adds the page being viewed to the store's list in the Free Games tab. */
@@ -56,5 +84,8 @@ export async function rememberFreeGame(platform: Platforms, key: string): Promis
         seenAt: Date.now(),
     };
     const games = await getStorageItem<FreeGame[]>(key) ?? [];
-    await setStorageItem(key, [game, ...games.filter((g) => g.link !== game.link)].slice(0, 20));
+    // Details already listed from the feed (title, end date) are kept.
+    const listed = games.find((g) => g.link === game.link);
+    await setStorageItem(key, [{...game, ...listed, seenAt: game.seenAt},
+        ...games.filter((g) => g.link !== game.link)].slice(0, 20));
 }
